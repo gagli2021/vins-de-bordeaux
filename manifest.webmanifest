@@ -1,0 +1,15 @@
+{
+  "name": "Les vins de Bordeaux — guide des appellations",
+  "short_name": "Bordeaux",
+  "description": "Cherchez, filtrez et comparez les 44 appellations et dénominations de Bordeaux.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#5A2333",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
