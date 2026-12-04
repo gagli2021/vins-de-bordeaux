@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les vins de Bordeaux — guide interactif</title>
+<meta name="description" content="37 appellations de Bordeaux, 44 noms d’étiquettes : cherchez, filtrez, comparez.">
+<meta name="theme-color" content="#5A2333">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bordeaux">
+<style>
+:root{--ink:#241E1B;--muted:#6E6459;--burgundy:#5A2333;--gold:#A9844B;--cream:#FAF6EE;--paper:#fff;--line:#E6DFD3;--shadow:0 10px 30px rgba(36,30,27,.09)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.band{height:6px;background:var(--burgundy)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.hero{padding:34px 0 14px}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 10px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.05;color:var(--burgundy);margin:0 0 10px}
+.lede{font-family:Georgia,serif;font-style:italic;color:var(--muted);font-size:clamp(15px,2.3vw,18px);margin:0;max-width:48ch}
+.tabs{position:sticky;top:0;z-index:30;background:rgba(250,246,238,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs-in{display:flex;gap:4px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--burgundy);color:#fff}
+.controls{padding:16px 0 4px}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.search svg{flex:0 0 auto;color:var(--muted)}
+.search input{border:0;outline:none;font-size:15px;width:100%;background:transparent;color:var(--ink);font-family:inherit}
+.search input::placeholder{color:#9a8f83}
+.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,132,75,.14)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 2px}
+.lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:12px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:#cdbfae}
+.chip[aria-pressed=true]{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+.count{font-size:12.5px;color:var(--muted);margin:14px 0 10px}
+.count b{color:var(--ink)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));padding-bottom:44px}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 16px 13px 19px;cursor:pointer;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;text-align:left;font-family:inherit;width:100%}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fc)}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#d9cfc0;outline:none}
+.fam{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--fc)}
+.card h3{font-family:Georgia,serif;font-weight:400;font-size:19px;line-height:1.2;margin:5px 0 5px}
+.card .type{font-size:12.5px;color:var(--muted);margin:0 0 7px}
+.card .style{font-size:13.5px;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.pill{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.pill.g{color:var(--burgundy);font-weight:700;background:#fbf5ec;border-color:#e8d9c8}
+.empty{padding:36px 4px 60px;color:var(--muted);font-size:14px}
+.empty b{color:var(--ink)}
+.section-title{font-family:Georgia,serif;font-weight:400;font-size:24px;color:var(--burgundy);margin:26px 0 4px}
+.section-sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.styleblock{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.styleblock h3{font-family:Georgia,serif;font-weight:400;font-size:19px;margin:0 0 2px;color:var(--burgundy)}
+.styleblock .apps{font-size:13px;margin:6px 0 8px;color:var(--ink)}
+.styleblock .char{font-size:13.5px;margin:0 0 8px}
+.styleblock .foot{font-size:12px;color:var(--muted)}
+.noteblock{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.noteblock h3{font-size:13px;margin:0 0 4px;color:var(--burgundy)}
+.noteblock p{font-size:13px;margin:0;color:#3A322C}
+footer{border-top:1px solid var(--line);padding:20px 0 42px;color:var(--muted);font-size:11.5px;line-height:1.6}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:#cdbfae}
+.btn.primary{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(36,30,27,.5);display:grid;place-items:end center;padding:0}
+.modal[hidden]{display:none}
+.sheet{background:#fff;width:min(660px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 22px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.sheet .close{float:right;border:0;background:var(--cream);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--ink)}
+.sheet h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:4px 0 2px;color:var(--ink)}
+.sheet .type{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.sheet dl{display:grid;grid-template-columns:96px 1fr;gap:9px 14px;margin:0 0 18px}
+.sheet dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:2px}
+.sheet dd{margin:0;font-size:14px}
+.notice{background:#fbf5ec;border:1px solid #e8d9c8;color:#6b4a2a;font-size:12.5px;border-radius:10px;padding:10px 12px;margin:0 0 16px}
+@media(min-width:700px){.modal{place-items:center;padding:24px}.sheet{border-radius:20px}}
+@media print{
+ body{background:#fff}
+ .band,.tabs,.controls,.chips,.count,.lede,.print-btn,.modal,footer .btn,.no-print{display:none!important}
+ .hero{padding:0 0 10px}
+ h1{font-size:26px}
+ .grid{grid-template-columns:1fr 1fr;gap:8px;padding-bottom:0}
+ .card{break-inside:avoid;box-shadow:none;border-radius:0;padding:10px}
+ .card:hover{transform:none}
+ .styleblock,.noteblock{break-inside:avoid}
+ footer{padding:10px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="band"></div>
+<header class="hero wrap">
+  <p class="kicker">Guide interactif</p>
+  <h1>Les vins de Bordeaux</h1>
+  <p class="lede">37 appellations, 44 noms d’étiquettes. Cherchez, filtrez, ouvrez une fiche.</p>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap"><div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="true">Les appellations</button>
+    <button class="tab" role="tab" id="tab-styles" aria-controls="panel-styles" aria-selected="false">Par style</button>
+    <button class="tab" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Repères</button>
+  </div></div>
+</nav>
+
+<main class="wrap">
+  <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps">
+    <div class="controls">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Margaux, merlot, liquoreux, foie gras…" autocomplete="off" aria-label="Rechercher">
+      </label>
+      <p class="lbl">Couleur</p>
+      <div class="chips" id="chips-type" role="group" aria-label="Filtrer par couleur"></div>
+      <p class="lbl">Région</p>
+      <div class="chips" id="chips-fam" role="group" aria-label="Filtrer par région"></div>
+      <p class="lbl">Garde</p>
+      <div class="chips" id="chips-garde" role="group" aria-label="Filtrer par garde"></div>
+      <div class="row">
+        <p class="count" id="count"></p>
+        <button class="btn print-btn" id="print">Imprimer</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+
+  <section id="panel-styles" role="tabpanel" aria-labelledby="tab-styles" hidden>
+    <h2 class="section-title">Dix familles de style</h2>
+    <p class="section-sub">Une même appellation peut figurer dans plusieurs familles quand elle produit rouge, blanc sec et doux.</p>
+    <div id="styles"></div>
+  </section>
+
+  <section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <h2 class="section-title">Repères pour le caviste</h2>
+    <p class="section-sub">Huit points pour ne plus hésiter devant un rayon.</p>
+    <div id="notes"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Sources : INAO (cahiers des charges 2025–2026), CNAOC, Féret 2026, Sud Ouest (mars 2026). État des appellations fin 2026.<br>
+  Les durées de garde sont des repères de style, à adapter selon le producteur et le millésime.</p>
+  <button class="btn" id="print2">Imprimer ce guide</button>
+</footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const WINES = [
+{"n":"Bordeaux","fam":"Régionales","col":"#35635F","rive":"Gironde entière","type":"Rouge, blanc sec, rosé, clairet, doux","tags":["Rouge","Rosé","Blanc sec","Moelleux"],"style":"Rouge souple et fruité ; blanc sec vif et aromatique ; rosé frais ; versions douces rondes.","grapes":"Merlot, cabernets ; sauvignon, sémillon, muscadelle","garde":"3–8 ans","gmin":3,"gmax":8,"grp":3,"note":""},
+{"n":"Bordeaux supérieur","fam":"Régionales","col":"#35635F","rive":"Gironde entière","type":"Rouge, blanc sec, moelleux","tags":["Rouge","Blanc sec","Moelleux"],"style":"Plus concentré et plus structuré que le bordeaux générique ; tanins plus fermes.","grapes":"Merlot, cabernets ; sauvignon, sémillon","garde":"5–12 ans","gmin":5,"gmax":12,"grp":3,"note":""},
+{"n":"Crémant de Bordeaux","fam":"Régionales","col":"#35635F","rive":"Gironde entière","type":"Effervescent blanc, rosé","tags":["Effervescent"],"style":"Bulles fines, fraîcheur, méthode traditionnelle (12 mois sur lies).","grapes":"Sauvignon, sémillon ; cabernets, merlot","garde":"2–5 ans","gmin":2,"gmax":5,"grp":8,"note":""},
+{"n":"Côtes de Bordeaux","fam":"Régionales","col":"#35635F","rive":"Gironde entière","type":"Rouge ; blanc ou doux selon la dénomination","tags":["Rouge","Blanc sec","Moelleux"],"style":"Vins de coteaux ronds et fruités, tanins fondus, bon rapport qualité-prix.","grapes":"Merlot, cabernet franc ; sauvignon, sémillon","garde":"5–12 ans","gmin":5,"gmax":12,"grp":3,"note":""},
+{"n":"Médoc","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge (+ blanc sec)","tags":["Rouge","Blanc sec"],"style":"Structuré mais accessible ; fruit noir et épices.","grapes":"Cabernet sauvignon, merlot, cabernet franc","garde":"5–15 ans","gmin":5,"gmax":15,"grp":3,"note":""},
+{"n":"Haut-Médoc","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Plus dense et plus tannique que le médoc ; longue garde.","grapes":"Cabernet sauvignon majoritaire, merlot","garde":"8–20 ans","gmin":8,"gmax":20,"grp":0,"note":""},
+{"n":"Listrac-Médoc","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Puissant et tannique, solide, un peu austère jeune.","grapes":"Cabernet sauvignon, merlot","garde":"8–18 ans","gmin":8,"gmax":18,"grp":0,"note":""},
+{"n":"Moulis (Moulis-en-Médoc)","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Souple et fruité, plus tendre que Listrac.","grapes":"Cabernet sauvignon, merlot","garde":"5–12 ans","gmin":5,"gmax":12,"grp":1,"note":""},
+{"n":"Margaux","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Le plus parfumé du Médoc : violette, tanins soyeux, finesse.","grapes":"Cabernet sauvignon, merlot","garde":"10–30 ans","gmin":10,"gmax":30,"grp":1,"note":""},
+{"n":"Saint-Julien","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Équilibré et régulier, élégance classique, notes de cèdre.","grapes":"Cabernet sauvignon, merlot","garde":"10–30 ans","gmin":10,"gmax":30,"grp":1,"note":""},
+{"n":"Pauillac","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Puissant et dense : cassis, cèdre, tabac ; très longue garde.","grapes":"Cabernet sauvignon","garde":"15–40 ans","gmin":15,"gmax":40,"grp":0,"note":""},
+{"n":"Saint-Estèphe","fam":"Médoc","col":"#5B3F6E","rive":"Rive gauche","type":"Rouge","tags":["Rouge"],"style":"Tannique et charpenté, austère jeune, grande garde.","grapes":"Cabernet sauvignon, merlot","garde":"10–30 ans","gmin":10,"gmax":30,"grp":0,"note":""},
+{"n":"Graves","fam":"Graves","col":"#2E5478","rive":"Rive gauche","type":"Rouge, blanc sec (+ doux)","tags":["Rouge","Blanc sec","Moelleux"],"style":"Rouge fumé et épicé, tanins fins ; blanc sec ample.","grapes":"Cabernet sauvignon, merlot ; sémillon, sauvignon","garde":"5–15 ans","gmin":5,"gmax":15,"grp":1,"note":""},
+{"n":"Pessac-Léognan","fam":"Graves","col":"#2E5478","rive":"Rive gauche","type":"Rouge, blanc sec","tags":["Rouge","Blanc sec"],"style":"Rouge élégant et fumé ; blanc riche, souvent boisé, grande garde.","grapes":"Cabernet sauvignon, merlot ; sémillon","garde":"10–25 ans (blanc 5–15)","gmin":10,"gmax":25,"grp":1,"note":""},
+{"n":"Graves supérieures","fam":"Graves","col":"#2E5478","rive":"Rive gauche","type":"Blanc moelleux à liquoreux","tags":["Moelleux","Liquoreux"],"style":"Rond et miellé, botrytis ; appellation supprimée fin 2026.","grapes":"Sémillon dominant, sauvignon","garde":"5–15 ans","gmin":5,"gmax":15,"grp":6,"note":"Appellation en extinction : intégrée à Graves, mention possible jusqu’à la récolte 2028."},
+{"n":"Cérons","fam":"Graves","col":"#2E5478","rive":"Rive gauche","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Fin et miellé, moins opulent que Sauternes ; très confidentiel.","grapes":"Sémillon, sauvignon","garde":"5–15 ans","gmin":5,"gmax":15,"grp":7,"note":""},
+{"n":"Barsac","fam":"Sauternais","col":"#A45A1E","rive":"Rive gauche","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Plus fin et plus vif que Sauternes, notes d’agrumes et de fleurs.","grapes":"Sémillon (80 %), sauvignon, muscadelle","garde":"10–30 ans","gmin":10,"gmax":30,"grp":7,"note":""},
+{"n":"Sauternes","fam":"Sauternais","col":"#A45A1E","rive":"Rive gauche","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Opulent : miel, abricot confit, safran ; pourriture noble.","grapes":"Sémillon (80 %), sauvignon, muscadelle","garde":"15–50 ans","gmin":15,"gmax":50,"grp":7,"note":""},
+{"n":"Loupiac","fam":"Doux de la Garonne","col":"#8C6D25","rive":"Rive droite","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Rond et généreux, plus simple que Sauternes.","grapes":"Sémillon","garde":"5–20 ans","gmin":5,"gmax":20,"grp":7,"note":""},
+{"n":"Sainte-Croix-du-Mont","fam":"Doux de la Garonne","col":"#8C6D25","rive":"Rive droite","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Miellé et confit, avec une belle fraîcheur.","grapes":"Sémillon","garde":"5–20 ans","gmin":5,"gmax":20,"grp":7,"note":""},
+{"n":"Cadillac","fam":"Doux de la Garonne","col":"#8C6D25","rive":"Rive droite","type":"Blanc liquoreux","tags":["Liquoreux"],"style":"Puissant et confituré, souvent plus riche que fin.","grapes":"Sémillon","garde":"5–20 ans","gmin":5,"gmax":20,"grp":7,"note":""},
+{"n":"Côtes de Bordeaux-Saint-Macaire","fam":"Doux de la Garonne","col":"#8C6D25","rive":"Rive droite","type":"Blanc sec, moelleux, liquoreux","tags":["Blanc sec","Moelleux","Liquoreux"],"style":"Secs vifs ; doux ronds et fruités.","grapes":"Sémillon, sauvignon","garde":"3–15 ans","gmin":3,"gmax":15,"grp":7,"note":""},
+{"n":"Premières Côtes de Bordeaux","fam":"Doux de la Garonne","col":"#8C6D25","rive":"Rive droite","type":"Blanc sec, moelleux","tags":["Blanc sec","Moelleux"],"style":"Vifs et fruités ; moelleux ronds ; vignoble minuscule.","grapes":"Sémillon, sauvignon","garde":"2–10 ans","gmin":2,"gmax":10,"grp":6,"note":""},
+{"n":"Saint-Émilion","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Merlot souple et velouté, fruits noirs, épices.","grapes":"Merlot, cabernet franc","garde":"5–20 ans","gmin":5,"gmax":20,"grp":2,"note":""},
+{"n":"Saint-Émilion Grand Cru","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Plus dense, tanins fins, meilleure garde que le saint-émilion de base.","grapes":"Merlot, cabernet franc","garde":"8–25 ans","gmin":8,"gmax":25,"grp":1,"note":""},
+{"n":"Lussac Saint-Émilion","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Puissant et tannique, solide.","grapes":"Merlot, cabernet franc","garde":"5–15 ans","gmin":5,"gmax":15,"grp":0,"note":""},
+{"n":"Montagne-Saint-Émilion","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Généreux et fruité, rond.","grapes":"Merlot","garde":"5–15 ans","gmin":5,"gmax":15,"grp":2,"note":""},
+{"n":"Puisseguin-Saint-Émilion","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Rustique et charpenté, fruit noir.","grapes":"Merlot","garde":"5–15 ans","gmin":5,"gmax":15,"grp":0,"note":""},
+{"n":"Saint-Georges-Saint-Émilion","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Le plus fin des satellites, élégant.","grapes":"Merlot, cabernet franc","garde":"5–15 ans","gmin":5,"gmax":15,"grp":1,"note":""},
+{"n":"Pomerol","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Velouté : truffe, prune, tanins soyeux.","grapes":"Merlot dominant (80–95 %)","garde":"10–30 ans","gmin":10,"gmax":30,"grp":2,"note":""},
+{"n":"Lalande-de-Pomerol","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Charme et souplesse, fruits rouges.","grapes":"Merlot","garde":"5–15 ans","gmin":5,"gmax":15,"grp":2,"note":""},
+{"n":"Fronsac","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Structuré, fruits noirs, sol calcaire, bonne garde.","grapes":"Merlot, cabernet franc","garde":"5–15 ans","gmin":5,"gmax":15,"grp":2,"note":""},
+{"n":"Canon-Fronsac","fam":"Libournais","col":"#8E3444","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Plus concentré et plus tannique que Fronsac.","grapes":"Merlot","garde":"8–20 ans","gmin":8,"gmax":20,"grp":0,"note":""},
+{"n":"Blaye Côtes de Bordeaux","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge, blanc sec","tags":["Rouge","Blanc sec"],"style":"Souple et fruité ; blanc vif ; accessible jeune.","grapes":"Merlot, cabernets ; sauvignon","garde":"3–8 ans","gmin":3,"gmax":8,"grp":3,"note":""},
+{"n":"Cadillac Côtes de Bordeaux","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Fruité et structuré, matière généreuse.","grapes":"Merlot, cabernets","garde":"5–10 ans","gmin":5,"gmax":10,"grp":3,"note":""},
+{"n":"Castillon Côtes de Bordeaux","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Concentré, tanins fins ; alternative à Saint-Émilion.","grapes":"Merlot, cabernet franc","garde":"5–12 ans","gmin":5,"gmax":12,"grp":3,"note":""},
+{"n":"Francs Côtes de Bordeaux","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge, blanc sec, liquoreux","tags":["Rouge","Blanc sec","Liquoreux"],"style":"Rouge frais et épicé ; blancs confidentiels.","grapes":"Merlot, cabernet franc ; sémillon","garde":"5–10 ans","gmin":5,"gmax":10,"grp":3,"note":""},
+{"n":"Sainte-Foy Côtes de Bordeaux","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge, blanc sec, moelleux, liquoreux","tags":["Rouge","Blanc sec","Moelleux","Liquoreux"],"style":"Souple et fruité ; doux ronds et miellés.","grapes":"Merlot, cabernets ; sémillon","garde":"3–10 ans","gmin":3,"gmax":10,"grp":3,"note":""},
+{"n":"Blavia (ex-Blaye)","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge","tags":["Rouge"],"style":"Confidentiel : concentré, tanins fermes, élevage long.","grapes":"Merlot, cabernets","garde":"5–15 ans","gmin":5,"gmax":15,"grp":0,"note":""},
+{"n":"Côtes de Bourg","fam":"Côtes et Blayais","col":"#3D6449","rive":"Rive droite","type":"Rouge, blanc sec","tags":["Rouge","Blanc sec"],"style":"Rouges charnus et fruités, tanins ronds ; blanc rare.","grapes":"Merlot, cabernets ; sauvignon, sémillon","garde":"5–12 ans","gmin":5,"gmax":12,"grp":3,"note":""},
+{"n":"Entre-deux-Mers","fam":"Entre-deux-Mers","col":"#5E5E5E","rive":"Entre-deux-Mers","type":"Blanc sec (et rouge)","tags":["Rouge","Blanc sec"],"style":"Vif, citronné et floral, à boire jeune.","grapes":"Sauvignon, sémillon, muscadelle","garde":"1–3 ans","gmin":1,"gmax":3,"grp":4,"note":""},
+{"n":"Entre-deux-Mers Haut-Benauge","fam":"Entre-deux-Mers","col":"#5E5E5E","rive":"Entre-deux-Mers","type":"Blanc sec","tags":["Blanc sec"],"style":"Frais, agrumes, notes de buis.","grapes":"Sauvignon, sémillon","garde":"1–3 ans","gmin":1,"gmax":3,"grp":4,"note":""},
+{"n":"Bordeaux Haut-Benauge","fam":"Entre-deux-Mers","col":"#5E5E5E","rive":"Entre-deux-Mers","type":"Blanc sec à moelleux","tags":["Blanc sec","Moelleux"],"style":"Vif en sec ; moelleux puissant et miellé.","grapes":"Sémillon, sauvignon, muscadelle","garde":"2–8 ans","gmin":2,"gmax":8,"grp":6,"note":""},
+{"n":"Graves de Vayres","fam":"Entre-deux-Mers","col":"#5E5E5E","rive":"Entre-deux-Mers","type":"Rouge, blanc sec, moelleux","tags":["Rouge","Blanc sec","Moelleux"],"style":"Rouge fruité et charnu ; blanc vif.","grapes":"Merlot, cabernets ; sémillon","garde":"4–12 ans","gmin":4,"gmax":12,"grp":3,"note":""}
+];
+const STYLES = [
+{"n":"Rouges puissants et tanniques","apps":"Pauillac, Saint-Estèphe, Saint-Julien, Haut-Médoc, Listrac-Médoc, Canon-Fronsac, Lussac et Puisseguin","char":"Densité, tanins fermes, cassis et cèdre ; vins de cave.","garde":"10–40 ans","food":"Bœuf, agneau, gibier"},
+{"n":"Rouges élégants et parfumés","apps":"Margaux, Moulis, Pessac-Léognan, Saint-Émilion Grand Cru, Saint-Georges-Saint-Émilion","char":"Finesse, arômes floraux, tanins soyeux.","garde":"8–25 ans","food":"Volaille truffée, agneau"},
+{"n":"Rouges veloutés, dominante merlot","apps":"Pomerol, Saint-Émilion, Lalande-de-Pomerol, Montagne-Saint-Émilion, Fronsac","char":"Rondeur, prune, truffe, tanins fondus.","garde":"5–30 ans","food":"Bœuf braisé, fromages"},
+{"n":"Rouges souples et fruités, prêts à boire","apps":"Bordeaux, Bordeaux supérieur, Médoc, Côtes de Bordeaux et ses dénominations, Côtes de Bourg, Graves de Vayres, Blavia","char":"Fruit noir, tanins ronds, accessibles jeunes.","garde":"3–12 ans","food":"Grillades, charcuterie"},
+{"n":"Blancs secs vifs et aromatiques","apps":"Entre-deux-Mers, Entre-deux-Mers Haut-Benauge, Graves de Vayres, Côtes de Bourg, Blaye Côtes de Bordeaux, Bordeaux blanc","char":"Agrumes, fleurs blanches, fraîcheur.","garde":"1–5 ans","food":"Fruits de mer, chèvre"},
+{"n":"Blancs secs amples et boisés","apps":"Pessac-Léognan, Graves","char":"Matière grasse, notes toastées, longue garde.","garde":"3–15 ans","food":"Poissons nobles, volaille"},
+{"n":"Moelleux","apps":"Graves supérieures, Premières Côtes de Bordeaux, Sainte-Foy Côtes de Bordeaux, Graves de Vayres, Bordeaux Haut-Benauge","char":"Sucre résiduel, fruits confits, rondeur.","garde":"3–15 ans","food":"Foie gras, bleus, desserts"},
+{"n":"Liquoreux botrytisés","apps":"Sauternes, Barsac, Cérons, Loupiac, Sainte-Croix-du-Mont, Cadillac, Côtes de Bordeaux-Saint-Macaire","char":"Pourriture noble : miel, abricot confit, safran.","garde":"5–50 ans","food":"Foie gras, roquefort"},
+{"n":"Effervescents","apps":"Crémant de Bordeaux","char":"Bulles fines, fraîcheur, méthode traditionnelle.","garde":"2–5 ans","food":"Apéritif, fruits de mer"},
+{"n":"Rosés et clairets","apps":"Bordeaux rosé, Bordeaux clairet, Bordeaux claret","char":"Rosé frais ; clairet plus coloré et tannique ; claret rouge clair.","garde":"1–3 ans","food":"Apéritif, grillades"}
+];
+const NOTES = [
+{"t":"37 AOC, 67 vins","x":"La Gironde compte 37 appellations d’origine contrôlée, mais 67 vins différents : couleurs, mentions et dénominations multiplient les produits. C’est ce qui explique les chiffres de 57 ou 60 souvent cités, qui comptent les produits et non les AOC."},
+{"t":"La hiérarchie","x":"Régionales (bordeaux, bordeaux supérieur, crémant) → sous-régionales (médoc, haut-médoc, graves, entre-deux-mers, côtes de Bordeaux) → communales (pauillac, margaux, pomerol…). Plus le nom est précis, plus les règles sont strictes."},
+{"t":"Rive gauche, rive droite","x":"À gauche, les graves de la Garonne et le cabernet sauvignon : vins structurés et de longue garde. À droite, l’argilo-calcaire et le merlot : vins plus ronds et veloutés."},
+{"t":"Les cépages","x":"Rouges : merlot 66 %, cabernet sauvignon 21 %, cabernet franc 8 %, puis petit verdot, malbec et carménère. Blancs : sauvignon 45 %, sémillon 42 %, muscadelle 5 %."},
+{"t":"La pourriture noble","x":"Dans le Sauternais, les brumes du Ciron favorisent le botrytis cinerea. Les raisins se concentrent en sucre et donnent les grands liquoreux, du plus fin (barsac) au plus opulent (sauternes)."},
+{"t":"À ne pas confondre","x":"Côtes de Bourg n’est pas côtes de Bordeaux. Blavia (ex-blaye) n’est pas blaye côtes de Bordeaux. Et un barsac peut aussi être vendu sous le nom sauternes."},
+{"t":"Ce qui a changé","x":"Blaye devient Blavia en 2024 ; côtes de blaye n’est plus revendiquée ; graves supérieures est intégrée à graves (mention possible jusqu’à la récolte 2028) ; médoc blanc et bordeaux claret sont de nouveaux produits."},
+{"t":"Service et garde","x":"Rouges 16–18 °C ; blancs secs 8–12 °C ; liquoreux 8–10 °C ; crémant 6–8 °C. Les gardes indiquées sont des repères : ils varient selon le producteur, la cuvée et le millésime."}
+];
+
+const TYPES = ["Tous","Rouge","Blanc sec","Moelleux","Liquoreux","Effervescent","Rosé"];
+const GARDES = [
+  ["Toutes", () => true],
+  ["Prêt à boire", w => w.gmin <= 5],
+  ["Mi-garde", w => w.gmin > 5 && w.gmin <= 10],
+  ["Longue garde", w => w.gmin > 10]
+];
+const FAMS = ["Toutes", ...new Set(WINES.map(w => w.fam))];
+const state = { q: "", type: "Tous", fam: "Toutes", garde: "Toutes" };
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+WINES.forEach(w => { w.hay = norm([w.n, w.fam, w.rive, w.type, w.style, w.grapes].join(" ")); });
+
+const $ = id => document.getElementById(id);
+
+function chipRow(el, values, current, onPick, attr) {
+  el.innerHTML = "";
+  values.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.textContent = v;
+    b.setAttribute("aria-pressed", v === current ? "true" : "false");
+    b.addEventListener("click", () => onPick(v));
+    el.appendChild(b);
+  });
+}
+
+function renderChips() {
+  chipRow($("chips-type"), TYPES, state.type, v => { state.type = v; sync(); });
+  chipRow($("chips-fam"), FAMS, state.fam, v => { state.fam = v; sync(); });
+  chipRow($("chips-garde"), GARDES.map(g => g[0]), state.garde, v => { state.garde = v; sync(); });
+}
+
+function selected() {
+  const q = norm(state.q.trim());
+  const gtest = (GARDES.find(g => g[0] === state.garde) || GARDES[0])[1];
+  return WINES.filter(w =>
+    (state.type === "Tous" || w.tags.includes(state.type)) &&
+    (state.fam === "Toutes" || w.fam === state.fam) &&
+    gtest(w) &&
+    (!q || w.hay.includes(q))
+  );
+}
+
+function cardHTML(w, i) {
+  return `<article class="card" role="button" tabindex="0" data-i="${i}" style="--fc:${w.col}" aria-label="Ouvrir la fiche ${w.n}">
+    <span class="fam">${w.fam}</span>
+    <h3>${w.n}</h3>
+    <p class="type">${w.type}</p>
+    <p class="style">${w.style}</p>
+    <span class="meta"><span class="pill g">${w.garde}</span><span class="pill">${w.grapes}</span></span>
+  </article>`;
+}
+
+function render() {
+  const list = selected();
+  $("grid").innerHTML = list.map(w => cardHTML(w, WINES.indexOf(w))).join("");
+  $("count").innerHTML = `<b>${list.length}</b> appellation${list.length > 1 ? "s" : ""}${list.length !== 44 ? " sur 44" : ""}`;
+  $("empty").hidden = list.length > 0;
+  $("empty").innerHTML = `Aucune appellation ne correspond à « <b>${state.q.replace(/</g, "&lt;")}</b> ».<br>Essayez « margaux », « liquoreux », « cabernet » ou réinitialisez les filtres.`;
+}
+
+function sync() { renderChips(); render(); }
+
+function openWine(i) {
+  const w = WINES[i];
+  const st = STYLES[w.grp] || {};
+  $("sheet").innerHTML = `
+    <button class="close" id="close" aria-label="Fermer">×</button>
+    <span class="fam" style="color:${w.col}">${w.fam} · ${w.rive}</span>
+    <h2 id="m-title">${w.n}</h2>
+    <p class="type">${w.type}</p>
+    <dl>
+      <dt>Style</dt><dd>${w.style}</dd>
+      <dt>Cépages</dt><dd>${w.grapes}</dd>
+      <dt>Garde</dt><dd><strong>${w.garde}</strong></dd>
+      <dt>À table</dt><dd>${st.food || "—"}</dd>
+      <dt>Profil</dt><dd>${st.n || w.fam}</dd>
+    </dl>
+    ${w.note ? `<p class="notice">${w.note}</p>` : ""}
+    <button class="btn primary" id="close2">Fermer</button>`;
+  $("modal").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("close").focus();
+}
+
+function closeModal() {
+  $("modal").hidden = true;
+  document.body.style.overflow = "";
+}
+
+function setTab(id) {
+  ["apps", "styles", "notes"].forEach(t => {
+    const tab = $("tab-" + t), panel = $("panel-" + t);
+    const on = t === id;
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    panel.hidden = !on;
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("grid").addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (c) openWine(Number(c.dataset.i));
+});
+$("grid").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const c = e.target.closest(".card");
+  if (c) { e.preventDefault(); openWine(Number(c.dataset.i)); }
+});
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+document.addEventListener("click", e => {
+  if (e.target.id === "close" || e.target.id === "close2") closeModal();
+  if (e.target.id === "print" || e.target.id === "print2") window.print();
+});
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.id.replace("tab-", ""))));
+
+$("styles").innerHTML = STYLES.map(s => `
+  <article class="styleblock">
+    <h3>${s.n} <span class="pill g" style="vertical-align:middle">${s.garde}</span></h3>
+    <p class="apps">${s.apps}</p>
+    <p class="char">${s.char}</p>
+    <p class="foot">À table : ${s.food}</p>
+  </article>`).join("");
+
+$("notes").innerHTML = NOTES.map(n => `
+  <article class="noteblock"><h3>${n.t}</h3><p>${n.x}</p></article>`).join("");
+
+sync();
+</script>
+</body>
+</html>
